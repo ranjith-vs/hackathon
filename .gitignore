@@ -1,0 +1,37 @@
+# Environment — contains API keys, never commit
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+*.egg-info/
+.eggs/
+dist/
+build/
+*.so
+
+# Node
+node_modules/
+dist/
+.DS_Store
+
+# Logs
+logs/
+*.log
+
+# Pids
+.pids
+
+# HAR captures and generated scripts (runtime artifacts)
+vitos/backend/har_captures/
+vitos/backend/scripts/*.py
+
+# IDE
+.idea/
+.vscode/
+*.swp
+
+# Jupyter
+.ipynb_checkpoints/

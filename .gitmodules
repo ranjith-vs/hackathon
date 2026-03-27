@@ -1,0 +1,6 @@
+[submodule "Integuru"]
+	path = Integuru
+	url = https://github.com/Integuru-AI/Integuru.git
+[submodule "browser-use"]
+	path = browser-use
+	url = https://github.com/browser-use/browser-use

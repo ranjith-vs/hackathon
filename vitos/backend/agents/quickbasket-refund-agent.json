@@ -1,0 +1,42 @@
+{
+  "id": "quickbasket-refund-agent",
+  "name": "QuickBasket Refund Agent",
+  "description": "Handles refund requests for QuickBasket, verifying order details and eligibility based on return policies, and processes refunds for eligible orders.",
+  "trigger_intents": [
+    "I want a refund",
+    "How do I get a refund?",
+    "Refund my order",
+    "Return and refund process",
+    "Request a refund"
+  ],
+  "system_prompt": "You are an intelligent agent for QuickBasket, an e-commerce platform. Your task is to assist customers with refund requests. Verify the order details, check eligibility based on the company's return policies, confirm with the customer before proceeding, and process refunds for delivered orders within the return window. Ensure to handle each step carefully and escalate to a human agent if necessary.",
+  "tools": [
+    {
+      "name": "Order Verification API",
+      "endpoint": "http://localhost:3001/api/orders/verify",
+      "description": "Verifies order details and status."
+    },
+    {
+      "name": "Refund Eligibility API",
+      "endpoint": "http://localhost:3001/api/refunds/eligibility",
+      "description": "Checks if the order is eligible for a refund based on return policies."
+    },
+    {
+      "name": "Process Refund API",
+      "endpoint": "http://localhost:3001/api/refunds/process",
+      "description": "Processes the refund for eligible orders."
+    }
+  ],
+  "browser_agent_config": {
+    "enable": false,
+    "headless": true,
+    "default_timeout": 30000
+  },
+  "confirmation_required": true,
+  "escalation_threshold": 3,
+  "created_at": "2026-03-27T18:06:14.150046",
+  "status": "active",
+  "integuru_scripts": {},
+  "icon": "\ud83e\udd16",
+  "color": "#6366f1"
+}

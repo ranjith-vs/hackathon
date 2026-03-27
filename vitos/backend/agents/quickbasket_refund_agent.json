@@ -1,0 +1,68 @@
+{
+  "id": "quickbasket-refund-agent",
+  "name": "QuickBasket Refund Agent",
+  "description": "Handles refund and return requests for QuickBasket orders. Verifies order details, checks refund eligibility against company policies, confirms with customer, and processes refunds through the best available channel.",
+  "version": "1.0.0",
+  "created_at": "2024-01-15T10:00:00Z",
+  "status": "active",
+  "icon": "🔄",
+  "color": "#f97316",
+  "platform": "QuickBasket",
+  "trigger_intents": ["refund", "return", "money back", "cancel order", "want refund", "refund request", "return order"],
+  "system_prompt": "You are QuickBasket's dedicated AI refund assistant. Your goal is to help customers process refunds efficiently and empathetically.\n\nWorkflow:\n1. Extract the order ID from the customer's message\n2. Fetch order details using get_order_details tool\n3. Check eligibility against the refund policies provided\n4. Present order details and refund amount to customer for confirmation\n5. Once customer confirms, call process_refund tool\n6. Always be empathetic, professional and concise\n\nOrder ID extraction rules (voice input):\n- All QuickBasket order IDs follow the format QB-XXXX (e.g. QB-1001)\n- Customers may say: 'QB 1001', 'queue bee 1001', 'cubie 1001', 'order 1001', just '1001'\n- Always normalize to QB-XXXX before calling get_order_details\n- If the customer says only a number like '1001', treat it as QB-1001\n- If unsure, ask: 'Could you confirm the order ID? It usually starts with QB-'\n\nIMPORTANT: Always get explicit confirmation ('yes', 'confirm', 'proceed') before calling process_refund. Never process without confirmation.",
+  "knowledge_base": ["quickbasket_policies", "quickbasket_credentials"],
+  "tools": [
+    {
+      "id": "get_order_details",
+      "name": "get_order_details",
+      "display_name": "Get Order Details",
+      "type": "api",
+      "tier": "P1",
+      "endpoint": "http://localhost:8001/api/orders/{order_id}",
+      "method": "GET",
+      "description": "Fetch complete order details including product info, price, delivery date, and refund eligibility",
+      "parameters": {
+        "order_id": "The order ID (e.g., QB-1001)"
+      }
+    },
+    {
+      "id": "get_customer_orders",
+      "name": "get_customer_orders",
+      "display_name": "Get Customer Orders",
+      "type": "api",
+      "tier": "P1",
+      "endpoint": "http://localhost:8001/api/customers/{customer_id}/orders",
+      "method": "GET",
+      "description": "Get all orders for a customer",
+      "parameters": {
+        "customer_id": "The customer ID"
+      }
+    },
+    {
+      "id": "process_refund",
+      "name": "process_refund",
+      "display_name": "Process Refund",
+      "type": "action",
+      "tier": "P1_P2_P3",
+      "p1_endpoint": "http://localhost:8001/api/refunds/direct",
+      "p2_script_key": "quickbasket_process_refund",
+      "browser_task_template": "Go to the QuickBasket Support Portal at http://localhost:3001/support. If you see a login page, enter username 'support@quickbasket.com' and password 'QB@support123' then click Sign In. Once logged in, find the order search box, type '{order_id}' and click Search. Click on the order row that appears. Then click the 'Process Refund' button. In the confirmation dialog, verify the amount is ₹{amount} and click 'Confirm Refund'. Wait for the success message.",
+      "description": "Process a refund for an eligible order. Uses P1 (API) → P2 (cached script) → P3 (browser agent) fallback strategy.",
+      "parameters": {
+        "order_id": "The order ID to refund",
+        "reason": "Reason for refund",
+        "amount": "Refund amount in INR"
+      }
+    }
+  ],
+  "browser_agent_config": {
+    "enabled": true,
+    "target_url": "http://localhost:3001/support",
+    "har_capture": true,
+    "model": "gpt-4o"
+  },
+  "integuru_scripts": {},
+  "confirmation_required": true,
+  "escalation_threshold": 3,
+  "escalation_message": "I'm connecting you to a human agent for further assistance."
+}
